@@ -1,0 +1,35 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Environment variables and secret API keys
+.env
+.env.*
+!.env.example
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Generated AI knowledge-base files
+storage/
+storage_*/
+chroma_db/
+
+# Node.js dependencies
+node_modules/
+
+# Production build files
+dist/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# VS Code workspace settings
+.vscode/
+# Private lecture materials
+backend/data/*.pdf
