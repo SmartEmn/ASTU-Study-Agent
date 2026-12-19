@@ -1,11 +1,16 @@
 {
     "student_name": "",
     "topics_studied": [
-        "Modular Programming in C++"
+        "Modular Programming in C++",
+        "Project Collaboration",
+        "Intelligent Electronic Circuit Fault Diagnosis",
+        "Circuit Fault Diagnosis Software Simulation",
+        "System Responses (Zero-State and Zero-Input)"
     ],
     "completed_topics": [
-        "Modular Programming in C++"
+        "Modular Programming in C++",
+        "System Responses (Zero-State and Zero-Input)"
     ],
-    "current_learning_goal": "Understand C++ functions and modules",
-    "last_studied": "2026-12-12"
+    "current_learning_goal": "Understand zero-state and zero-input response in recursive systems",
+    "last_studied": "2026-12-16"
 }

@@ -7,7 +7,10 @@ from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
 
 # Lecture PDF location
-PDF_FILE = Path(__file__).resolve().parent / "data" / "Chapter-2 (6).pdf"
+DATA_FOLDER = Path(__file__).resolve().parent / "data"
+
+# Keep the original PDF path for compatibility
+PDF_FILE = DATA_FOLDER / "Chapter-2 (6).pdf"
 
 # Embedding model
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
@@ -17,15 +20,25 @@ _embed_model = None
 _index = None
 
 
+def reset_knowledge_base():
+    """
+    Reset the index after new lecture PDFs are uploaded.
+    The embedding model remains loaded in memory.
+    """
+    global _index
+
+    _index = None
+    print("Knowledge base index reset.")
+
+
 def build_knowledge_base():
     """
-    Build the knowledge base only once.
-    Reuse it for future searches.
+    Build a knowledge base from all PDFs in the data folder.
+    Reuse the existing index until new PDFs are uploaded.
     """
 
     global _embed_model, _index
 
-    # Return the existing index if already created
     if _index is not None:
         print("Reusing existing lecture knowledge base.")
         return _index
@@ -38,26 +51,42 @@ def build_knowledge_base():
             model_name=EMBEDDING_MODEL
         )
 
-    # Extract text from the PDF
-    print("Opening lecture PDF...")
+    # Find all lecture PDFs
+    pdf_files = sorted(DATA_FOLDER.glob("*.pdf"))
+
+    if not pdf_files:
+        raise FileNotFoundError(
+            "No lecture PDF files found in the data folder."
+        )
+
+    print(f"Found {len(pdf_files)} lecture PDF file(s).")
 
     documents = []
 
-    with pymupdf.open(PDF_FILE) as pdf:
-        for page_number, page in enumerate(pdf):
+    # Extract text from every PDF
+    for pdf_file in pdf_files:
+        print(f"Opening lecture PDF: {pdf_file.name}")
 
-            page_text = page.get_text()
+        with pymupdf.open(pdf_file) as pdf:
+            for page_number, page in enumerate(pdf):
 
-            if page_text.strip():
-                documents.append(
-                    Document(
-                        text=page_text,
-                        metadata={"page_number": page_number + 1}
+                page_text = page.get_text()
+
+                if page_text.strip():
+                    documents.append(
+                        Document(
+                            text=page_text,
+                            metadata={
+                                "page_number": page_number + 1,
+                                "source_file": pdf_file.name
+                            }
+                        )
                     )
-                )
 
     if not documents:
-        raise ValueError("No readable text found in the PDF.")
+        raise ValueError(
+            "No readable text found in the lecture PDFs."
+        )
 
     print(f"Extracted {len(documents)} lecture pages.")
 
